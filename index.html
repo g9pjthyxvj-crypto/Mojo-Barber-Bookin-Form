@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Barbershop Booking Setup — Mojo Digital Agency</title>
+
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+html{scroll-behavior:smooth}
+body{background:#f9fafb;font-family:'DM Sans','Segoe UI',Helvetica,Arial,sans-serif;font-weight:300;color:#0f0a1e;min-height:100vh}
+
+.header{background:#0f0a1e;padding:0;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 30%,rgba(124,58,237,0.35) 0%,transparent 65%)}
+.header-inner{position:relative;z-index:1;padding:48px 40px 40px;max-width:900px;margin:0 auto}
+.header-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(124,58,237,0.2);border:1px solid rgba(124,58,237,0.4);padding:6px 14px;font-size:11px;letter-spacing:3px;color:#a78bfa;text-transform:uppercase;margin-bottom:20px}
+.header-badge span{color:#059669;font-size:10px}
+.header h1{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:clamp(36px,6vw,64px);letter-spacing:3px;color:#fff;line-height:.95;margin-bottom:12px}
+.header h1 span{color:#a78bfa}
+.header p{font-size:15px;color:rgba(255,255,255,.6);line-height:1.8;max-width:580px}
+.step-indicator{display:flex;align-items:center;gap:0;margin-top:32px}
+.step{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.4)}
+.step.active{color:#a78bfa}
+.step.done{color:rgba(5,150,105,.8)}
+.step-dot{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.step.active .step-dot{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.step.done .step-dot{background:#059669;border-color:#059669;color:#fff}
+.step-line{width:40px;height:1px;background:rgba(255,255,255,.15);margin:0 8px}
+
+.progress-bar{height:3px;background:#ddd6fe;position:sticky;top:0;z-index:100}
+.progress-fill{height:100%;background:#7c3aed;width:50%;transition:width .3s ease}
+
+.main{max-width:900px;margin:0 auto;padding:40px 24px 80px}
+
+.section-card{background:#ffffff;border:1px solid #e5e7eb;margin-bottom:24px;overflow:hidden;transition:box-shadow .2s}
+.section-card:hover{box-shadow:0 4px 24px rgba(124,58,237,.08)}
+.section-header{background:#0f0a1e;padding:20px 32px;display:flex;align-items:center;gap:16px}
+.section-num{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:32px;color:#a78bfa;line-height:1;min-width:32px}
+.section-header h2{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:22px;letter-spacing:2px;color:#fff}
+.section-header p{font-size:12px;color:rgba(255,255,255,.5);margin-top:2px;letter-spacing:1px}
+.section-body{padding:32px}
+
+.field{display:flex;flex-direction:column;gap:8px;margin-bottom:0}
+.field label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#6b7280;font-weight:500}
+.field label .req{color:#7c3aed;margin-left:2px}
+.field input,.field select,.field textarea{background:#f9fafb;border:1.5px solid #e5e7eb;color:#0f0a1e;padding:12px 16px;font-family:'DM Sans','Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;outline:none;transition:border-color .2s,background .2s;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#7c3aed;background:#fff}
+.field textarea{resize:vertical;min-height:80px;line-height:1.7}
+.field-hint{font-size:11px;color:#6b7280;line-height:1.5;margin-top:-4px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.fg4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px}
+.mt{margin-top:20px}
+
+.divider{border:none;border-top:1px solid #e5e7eb;margin:24px 0}
+
+/* BARBER CARDS */
+.barbers-container{display:flex;flex-direction:column;gap:20px}
+.barber-card{border:1.5px solid #e5e7eb;padding:24px;position:relative;background:#f9fafb;transition:border-color .2s}
+.barber-card:hover{border-color:#ddd6fe}
+.barber-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.barber-card-title{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:20px;letter-spacing:2px;color:#7c3aed}
+.remove-btn{background:none;border:1px solid #e5e7eb;color:#6b7280;padding:6px 12px;font-size:11px;letter-spacing:1px;cursor:pointer;transition:all .2s;font-family:'DM Sans','Segoe UI',Helvetica,Arial,sans-serif}
+.remove-btn:hover{border-color:#dc2626;color:#dc2626}
+.add-barber-btn{display:flex;align-items:center;justify-content:center;gap:10px;border:2px dashed #ddd6fe;padding:20px;cursor:pointer;transition:all .2s;background:#f5f3ff;color:#7c3aed;font-size:14px;font-weight:500;font-family:'DM Sans','Segoe UI',Helvetica,Arial,sans-serif;width:100%;margin-top:16px}
+.add-barber-btn:hover{border-color:#7c3aed;background:#ede9fe}
+
+/* SERVICE ROWS */
+.services-container{display:flex;flex-direction:column;gap:12px}
+.service-row{display:grid;grid-template-columns:2fr 100px 120px 80px 40px;gap:12px;align-items:end;padding:16px;background:#f9fafb;border:1.5px solid #e5e7eb;transition:border-color .2s}
+.service-row:hover{border-color:#ddd6fe}
+.service-row-label{display:grid;grid-template-columns:2fr 100px 120px 80px 40px;gap:12px;margin-bottom:8px}
+.service-row-label span{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#6b7280;font-weight:500;padding:0 4px}
+.remove-service{background:none;border:1px solid #e5e7eb;color:#6b7280;width:36px;height:36px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;font-size:16px}
+.remove-service:hover{border-color:#dc2626;color:#dc2626}
+.add-service-btn{display:flex;align-items:center;gap:8px;color:#7c3aed;font-size:13px;font-weight:500;cursor:pointer;padding:10px 0;background:none;border:none;font-family:'DM Sans','Segoe UI',Helvetica,Arial,sans-serif;transition:opacity .2s}
+.add-service-btn:hover{opacity:.7}
+.svc-input{background:#fff;border:1.5px solid #e5e7eb;color:#0f0a1e;padding:10px 12px;font-family:'DM Sans','Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;outline:none;transition:border-color .2s;width:100%}
+.svc-input:focus{border-color:#7c3aed}
+
+/* TOGGLE SWITCHES */
+.toggle-group{display:flex;flex-direction:column;gap:16px}
+.toggle-item{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:16px 20px;border:1.5px solid #e5e7eb;background:#f9fafb}
+.toggle-info h4{font-size:14px;font-weight:500;color:#0f0a1e;margin-bottom:4px}
+.toggle-info p{font-size:12px;color:#6b7280;line-height:1.6}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0;margin-top:2px}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:#d1d5db;cursor:pointer;transition:.3s;border-radius:24px}
+.toggle-slider::before{content:'';position:absolute;width:18px;height:18px;left:3px;bottom:3px;background:#fff;transition:.3s;border-radius:50%}
+.toggle input:checked+.toggle-slider{background:#7c3aed}
+.toggle input:checked+.toggle-slider::before{transform:translateX(20px)}
+
+/* RADIO GROUP */
+.radio-group{display:flex;flex-wrap:wrap;gap:10px}
+.radio-item{display:flex;align-items:center;gap:8px;padding:10px 18px;border:1.5px solid #e5e7eb;cursor:pointer;transition:all .2s;background:#f9fafb}
+.radio-item:hover{border-color:#ddd6fe}
+.radio-item.selected,.radio-item input:checked+span{color:#7c3aed}
+.radio-item input:checked~*{color:#7c3aed}
+.radio-item:has(input:checked){border-color:#7c3aed;background:#f5f3ff}
+.radio-item input{accent-color:#7c3aed;cursor:pointer}
+.radio-item span{font-size:13px}
+
+/* CHECK GROUP */
+.check-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.check-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1.5px solid #e5e7eb;cursor:pointer;transition:all .2s;background:#f9fafb}
+.check-item:hover{border-color:#ddd6fe;background:#f5f3ff}
+.check-item:has(input:checked){border-color:#7c3aed;background:#f5f3ff}
+.check-item input{accent-color:#7c3aed;width:15px;height:15px;cursor:pointer}
+.check-item span{font-size:13px;color:#0f0a1e}
+
+/* AVAILABILITY GRID */
+.avail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.avail-day{display:grid;grid-template-columns:90px 1fr 20px 1fr 80px;gap:8px;align-items:center;padding:10px 14px;border:1.5px solid #e5e7eb;background:#f9fafb}
+.avail-day span{font-size:12px;font-weight:500;color:#0f0a1e}
+.avail-day input[type=time]{background:#fff;border:1px solid #e5e7eb;padding:6px 8px;font-size:12px;font-family:inherit;color:#0f0a1e;outline:none;width:100%}
+.avail-day .sep{text-align:center;color:#6b7280;font-size:12px}
+.avail-day label{display:flex;align-items:center;gap:5px;font-size:11px;color:#6b7280;cursor:pointer;white-space:nowrap}
+.avail-day input[type=checkbox]{accent-color:#7c3aed}
+
+/* PHOTO UPLOAD */
+.upload-zone{border:2px dashed #e5e7eb;padding:24px;text-align:center;cursor:pointer;transition:all .2s;background:#f9fafb;position:relative}
+.upload-zone:hover{border-color:#7c3aed;background:#f5f3ff}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-zone p{font-size:13px;color:#6b7280}
+.upload-zone strong{color:#7c3aed}
+
+/* SUBMIT */
+.submit-section{background:#0f0a1e;padding:48px 40px;text-align:center;position:relative;overflow:hidden}
+.submit-section::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(124,58,237,0.25) 0%,transparent 60%)}
+.submit-note-box{background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.3);padding:20px 28px;max-width:560px;margin:0 auto 32px;text-align:left;position:relative;z-index:1}
+.submit-note-box h3{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:18px;letter-spacing:2px;color:#a78bfa;margin-bottom:8px}
+.submit-note-box p{font-size:13px;color:rgba(255,255,255,.6);line-height:1.7}
+.submit-btn{background:#7c3aed;color:#fff;border:none;padding:18px 64px;font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:22px;letter-spacing:4px;cursor:pointer;transition:all .3s;position:relative;z-index:1;display:inline-block}
+.submit-btn:hover{background:#5b21b6;transform:translateY(-2px)}
+.submit-sub{font-size:11px;color:rgba(255,255,255,.3);margin-top:16px;position:relative;z-index:1}
+
+.success-msg{display:none;background:#059669;color:#fff;padding:28px 32px;text-align:center;font-size:16px;font-weight:500}
+.success-msg p{margin-top:8px;font-size:13px;opacity:.85}
+
+@media(max-width:768px){
+  .fg2,.fg3,.fg4{grid-template-columns:1fr}
+  .service-row,.service-row-label{grid-template-columns:1fr 80px 100px}
+  .service-row .remove-service,.service-row-label span:last-child{display:none}
+  .avail-grid{grid-template-columns:1fr}
+  .avail-day{grid-template-columns:80px 1fr 14px 1fr 70px}
+  .header-inner{padding:36px 24px 32px}
+  .section-body{padding:20px}
+  .submit-section{padding:36px 24px}
+}
+</style>
+
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-badge">Mojo Digital Agency &nbsp;·&nbsp; <span>✓ Form 1 Complete</span></div>
+    <h1>Barbershop<br><span>Booking Setup</span></h1>
+    <p>This form builds your actual booking system — every barber, every service, every detail. The more complete this is, the faster we can go live. Takes about 15 minutes.</p>
+    <div class="step-indicator">
+      <div class="step done"><div class="step-dot">✓</div>Business Info</div>
+      <div class="step-line"></div>
+      <div class="step active"><div class="step-dot">2</div>Booking Setup</div>
+      <div class="step-line"></div>
+      <div class="step"><div class="step-dot">3</div>Done</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- SECTION 1: BOOKING SYSTEM BASICS -->
+
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-num">01</div>
+      <div>
+        <h2>Booking System Basics</h2>
+        <p>How your booking should work</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="field" style="margin-bottom:24px">
+        <label>How should clients book? <span class="req">*</span></label>
+        <div class="radio-group">
+          <label class="radio-item"><input type="radio" name="book-type" value="specific" checked/><span>Choose a specific barber</span></label>
+          <label class="radio-item"><input type="radio" name="book-type" value="any"/><span>Any available barber</span></label>
+          <label class="radio-item"><input type="radio" name="book-type" value="both"/><span>Both options</span></label>
+        </div>
+      </div>
+      <div class="fg2">
+        <div class="field">
+          <label>Appointment Slot Length <span class="req">*</span></label>
+          <select>
+            <option>15 minutes</option>
+            <option selected>30 minutes</option>
+            <option>45 minutes</option>
+            <option>60 minutes</option>
+            <option>Custom — I'll specify per service</option>
+          </select>
+          <p class="field-hint">Default slot size. You can override per service below.</p>
+        </div>
+        <div class="field">
+          <label>Buffer Time Between Appointments</label>
+          <select>
+            <option>No buffer</option>
+            <option>5 minutes</option>
+            <option selected>10 minutes</option>
+            <option>15 minutes</option>
+            <option>20 minutes</option>
+            <option>30 minutes</option>
+          </select>
+          <p class="field-hint">Cleanup/reset time between clients.</p>
+        </div>
+      </div>
+      <div class="fg2 mt">
+        <div class="field">
+          <label>How far in advance can clients book?</label>
+          <select>
+            <option>Same day only</option>
+            <option>Up to 1 week</option>
+            <option selected>Up to 2 weeks</option>
+            <option>Up to 1 month</option>
+            <option>Up to 3 months</option>
+            <option>No limit</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Minimum notice required to book</label>
+          <select>
+            <option>No minimum — book anytime</option>
+            <option>1 hour before</option>
+            <option selected>2 hours before</option>
+            <option>4 hours before</option>
+            <option>Same day cutoff — specify time</option>
+            <option>24 hours in advance</option>
+          </select>
+        </div>
+      </div>
+      <hr class="divider"/>
+      <div class="toggle-group">
+        <div class="toggle-item">
+          <div class="toggle-info">
+            <h4>Require a Deposit to Book</h4>
+            <p>Clients pay a deposit upfront to secure their appointment. Reduces no-shows significantly.</p>
+          </div>
+          <label class="toggle"><input type="checkbox" id="deposit-toggle" onchange="toggleDeposit()"/><span class="toggle-slider"></span></label>
+        </div>
+        <div id="deposit-fields" style="display:none;padding:16px 20px;background:#f5f3ff;border:1px solid #ddd6fe">
+          <div class="fg3">
+            <div class="field">
+              <label>Deposit Amount</label>
+              <input type="text" placeholder="e.g. $20 or 25%"/>
+            </div>
+            <div class="field">
+              <label>Deposit Type</label>
+              <select><option>Fixed amount ($)</option><option>Percentage (%)</option></select>
+            </div>
+            <div class="field">
+              <label>Refundable?</label>
+              <select><option>Non-refundable</option><option>Refundable with 24hr notice</option><option>Refundable with 48hr notice</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="toggle-item">
+          <div class="toggle-info">
+            <h4>Send Appointment Reminders</h4>
+            <p>Automated texts/emails reminding clients of their upcoming appointment.</p>
+          </div>
+          <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-item">
+          <div class="toggle-info">
+            <h4>Allow Clients to Cancel / Reschedule Online</h4>
+            <p>Clients can manage their own appointments without calling you.</p>
+          </div>
+          <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-item">
+          <div class="toggle-info">
+            <h4>Accept Walk-Ins</h4>
+            <p>Display a "Walk-ins Welcome" message on the site alongside booking.</p>
+          </div>
+          <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: CANCELLATION POLICY -->
+
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-num">02</div>
+      <div>
+        <h2>Cancellation Policy</h2>
+        <p>This shows up on your booking page</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="fg2">
+        <div class="field">
+          <label>Cancellation Window</label>
+          <select>
+            <option>No cancellation policy</option>
+            <option>2 hours before appointment</option>
+            <option selected>24 hours before appointment</option>
+            <option>48 hours before appointment</option>
+            <option>Custom — I'll write it below</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>No-Show Fee</label>
+          <select>
+            <option selected>No fee — just lose the deposit</option>
+            <option>$10 no-show fee</option>
+            <option>$20 no-show fee</option>
+            <option>$25 no-show fee</option>
+            <option>Full service price charged</option>
+            <option>Custom amount</option>
+          </select>
+        </div>
+      </div>
+      <div class="field mt">
+        <label>Custom Cancellation Policy (optional)</label>
+        <textarea placeholder="Write your cancellation policy in your own words. We'll display this on your booking page.&#10;&#10;e.g. 'Please cancel at least 24 hours in advance. No-shows will be charged a $20 fee and may be required to prepay for future appointments.'"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: BARBERS -->
+
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-num">03</div>
+      <div>
+        <h2>Your Barbers</h2>
+        <p>One profile per barber — clients will see these when booking</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <p style="font-size:13px;color:#6b7280;line-height:1.7;margin-bottom:24px">Add every barber that should be bookable online. Clients will see their name, photo, and specialty when choosing who to book with.</p>
+      <div class="barbers-container" id="barbers-container">
+        <!-- JS renders barber cards -->
+      </div>
+      <button class="add-barber-btn" onclick="addBarber()">+ Add Another Barber</button>
+    </div>
+  </div>
+
+  <!-- SECTION 4: SERVICES -->
+
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-num">04</div>
+      <div>
+        <h2>Services & Pricing</h2>
+        <p>Every service you offer with duration and price</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <p style="font-size:13px;color:#6b7280;line-height:1.7;margin-bottom:20px">List every service clients can book. Be specific — "Skin Fade with Beard Lineup" books better than just "Haircut".</p>
+
+```
+  <div class="service-row-label">
+    <span>Service Name</span>
+    <span>Price ($)</span>
+    <span>Duration</span>
+    <span>Deposit?</span>
+    <span></span>
+  </div>
+
+  <div class="services-container" id="services-container">
+    <!-- JS renders rows -->
+  </div>
+
+  <button class="add-service-btn" onclick="addService()">
+    <span style="font-size:20px;line-height:1">+</span> Add Service
+  </button>
+
+  <hr class="divider"/>
+
+  <div class="field">
+    <label>Service Categories (optional)</label>
+    <p class="field-hint" style="margin-bottom:12px">Do you want services grouped into categories on the booking page? e.g. "Haircuts", "Beard Services", "Kids"</p>
+    <div class="check-grid">
+      <label class="check-item"><input type="checkbox" checked/><span>Haircuts</span></label>
+      <label class="check-item"><input type="checkbox" checked/><span>Beard Services</span></label>
+      <label class="check-item"><input type="checkbox" checked/><span>Kids Cuts</span></label>
+      <label class="check-item"><input type="checkbox"/><span>Color / Tint</span></label>
+      <label class="check-item"><input type="checkbox"/><span>Treatments</span></label>
+      <label class="check-item"><input type="checkbox"/><span>Packages / Combos</span></label>
+      <label class="check-item"><input type="checkbox"/><span>Add-Ons</span></label>
+    </div>
+  </div>
+</div>
+```
+
+  </div>
+
+  <!-- SECTION 5: SHOP HOURS FOR BOOKING -->
+
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-num">05</div>
+      <div>
+        <h2>Booking Hours</h2>
+        <p>When clients can actually schedule appointments</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <p style="font-size:13px;color:#6b7280;margin-bottom:20px">These control when slots appear in your booking calendar. You can set different hours per barber in their profile above if needed.</p>
+      <div class="avail-grid" id="shop-hours-grid">
+        <!-- JS renders -->
+      </div>
+      <div class="field mt">
+        <label>Any Holidays or Closures Coming Up?</label>
+        <textarea placeholder="e.g. Closed July 4th, Closed Dec 24–26, Closed every first Monday of the month..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 6: NOTIFICATIONS -->
+
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-num">06</div>
+      <div>
+        <h2>Notifications & Confirmations</h2>
+        <p>How you and your clients get notified</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="fg2">
+        <div class="field">
+          <label>Owner / Manager Notification Email <span class="req">*</span></label>
+          <input type="email" placeholder="bookings@yourbarbershop.com"/>
+          <p class="field-hint">Where new booking alerts get sent.</p>
+        </div>
+        <div class="field">
+          <label>Notification Phone (for SMS alerts)</label>
+          <input type="tel" placeholder="(831) 555-0000"/>
+        </div>
+      </div>
+      <div class="mt">
+        <div class="toggle-group">
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <h4>Notify each barber of their own bookings</h4>
+              <p>Each barber gets a personal notification when someone books with them specifically.</p>
+            </div>
+            <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <h4>Send confirmation text to client after booking</h4>
+              <p>Client gets an immediate SMS confirming their appointment details.</p>
+            </div>
+            <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <h4>Send reminder 24 hours before appointment</h4>
+              <p>Automated reminder text/email sent the day before.</p>
+            </div>
+            <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <h4>Send reminder 1 hour before appointment</h4>
+              <p>Second reminder text sent 1 hour before the appointment.</p>
+            </div>
+            <label class="toggle"><input type="checkbox"/><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <h4>Request a review after the appointment</h4>
+              <p>Automated follow-up asking the client to leave a Google review 2 hours after their visit.</p>
+            </div>
+            <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 7: PAYMENT -->
+
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-num">07</div>
+      <div>
+        <h2>Payment Methods</h2>
+        <p>What you accept in the shop</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="field" style="margin-bottom:20px">
+        <label>Payment methods accepted in shop</label>
+        <div class="check-grid">
+          <label class="check-item"><input type="checkbox" checked/><span>Cash</span></label>
+          <label class="check-item"><input type="checkbox" checked/><span>Credit / Debit Card</span></label>
+          <label class="check-item"><input type="checkbox" checked/><span>Apple Pay</span></label>
+          <label class="check-item"><input type="checkbox"/><span>Venmo</span></label>
+          <label class="check-item"><input type="checkbox"/><span>Zelle</span></label>
+          <label class="check-item"><input type="checkbox"/><span>CashApp</span></label>
+        </div>
+      </div>
+      <div class="fg2">
+        <div class="field">
+          <label>Do you want to accept online payments / deposits?</label>
+          <select>
+            <option>Yes — set up online payment</option>
+            <option>No — pay in person only</option>
+            <option>Deposits online, rest in person</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Do you offer gift cards?</label>
+          <select>
+            <option>No</option>
+            <option>Yes — physical only</option>
+            <option>Yes — digital only</option>
+            <option>Yes — both physical and digital</option>
+            <option>Not yet, but I'd like to</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 8: EXTRA INFO -->
+
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-num">08</div>
+      <div>
+        <h2>Anything Else?</h2>
+        <p>Special rules, notes, or requests for your booking system</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label>Special Instructions or Notes for the Build Team</label>
+        <textarea style="min-height:120px" placeholder="Anything specific about how your shop works that we should know?&#10;&#10;e.g. 'Our senior barber only works Tuesday–Thursday', 'We have a student discount on Mondays', 'New clients must book a consultation first', 'Don't show prices on the site — we quote in person'..."></textarea>
+      </div>
+      <div class="field mt">
+        <label>Competing / Inspiration Sites</label>
+        <input type="text" placeholder="Links to barbershop websites you like the look of (helps us match your style)"/>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+
+  <div class="submit-section">
+    <div class="submit-note-box">
+      <h3>What Happens Next</h3>
+      <p>Once you submit, our build team gets to work immediately. We'll have a preview of your site ready within 5–7 business days. We'll text and email you a link to review it before anything goes live.</p>
+    </div>
+    <button class="submit-btn" onclick="submitForm()">Submit & Start My Build →</button>
+    <p class="submit-sub">Questions? Call or text us: (831) 566-4767</p>
+  </div>
+
+  <div class="success-msg" id="success-msg">
+    🎉 You're all set! Both forms are complete.
+    <p>Our team will have your site preview ready within 5–7 business days. We'll reach out if we have any questions.</p>
+  </div>
+
+</div>
+
+<script>
+// ── BARBERS ──────────────────────────────────────
+let barberCount = 0;
+const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+function addBarber() {
+  barberCount++;
+  const container = document.getElementById('barbers-container');
+  const card = document.createElement('div');
+  card.className = 'barber-card';
+  card.id = 'barber-' + barberCount;
+  card.innerHTML = `
+    <div class="barber-card-header">
+      <div class="barber-card-title">Barber ${barberCount}</div>
+      ${barberCount > 1 ? `<button class="remove-btn" onclick="removeBarber(${barberCount})">Remove</button>` : ''}
+    </div>
+    <div class="fg3" style="margin-bottom:16px">
+      <div class="field"><label>Full Name <span class="req">*</span></label><input type="text" placeholder="e.g. Marcus Johnson"/></div>
+      <div class="field"><label>Nickname / Goes By</label><input type="text" placeholder="e.g. Big Mike"/></div>
+      <div class="field"><label>Years of Experience</label><input type="number" placeholder="e.g. 8" min="0"/></div>
+    </div>
+    <div class="fg2" style="margin-bottom:16px">
+      <div class="field"><label>Specialties / Style <span class="req">*</span></label><input type="text" placeholder="e.g. Skin fades, Textured cuts, Beard sculpting"/></div>
+      <div class="field"><label>Short Bio (1–2 sentences)</label><textarea style="min-height:60px" placeholder="What makes this barber stand out? What do clients love about them?"></textarea></div>
+
+```
+</div>
+<div class="fg2" style="margin-bottom:16px">
+  <div class="field">
+    <label>Profile Photo</label>
+    <div class="upload-zone" style="padding:16px">
+      <input type="file" accept="image/*"/>
+      <p><strong>Upload photo</strong> of ${barberCount === 1 ? 'this barber' : 'this barber'}<br><span style="font-size:11px">Square crop preferred</span></p>
+    </div>
+  </div>
+  <div class="field">
+    <label>Instagram Handle (optional)</label>
+    <input type="text" placeholder="@barbername" style="margin-bottom:12px"/>
+    <label style="margin-top:8px">Accepts New Clients?</label>
+    <select><option>Yes — open to all</option><option>Yes — referrals preferred</option><option>Waitlist only</option><option>No — fully booked</option></select>
+  </div>
+</div>
+<div class="field" style="margin-bottom:16px">
+  <label>This Barber's Availability</label>
+  <p class="field-hint" style="margin-bottom:12px">Leave blank to use the shop's default hours</p>
+  <div class="avail-grid">
+    ${days.map(d => `
+      <div class="avail-day">
+        <span>${d}</span>
+        <input type="time" value="${['Sat','Sun'].includes(d) ? '' : '09:00'}"/>
+        <span class="sep">–</span>
+        <input type="time" value="${['Sat','Sun'].includes(d) ? '' : '18:00'}"/>
+        <label><input type="checkbox" ${['Sat','Sun'].includes(d) ? 'checked' : ''}/> Off</label>
+      </div>`).join('')}
+  </div>
+</div>
+<div class="field">
+  <label>Does this barber have different pricing than the standard menu?</label>
+  <select><option>No — uses standard shop pricing</option><option>Yes — I'll note it in the services section</option></select>
+</div>
+```
+
+`;
+container.appendChild(card);
+}
+
+function removeBarber(id) {
+document.getElementById(‘barber-’ + id)?.remove();
+}
+
+// Auto-add first barber
+addBarber();
+
+// ── SERVICES ─────────────────────────────────────
+const defaultServices = [
+[‘Regular Haircut’, ‘25’, ‘30 min’, false],
+[‘Skin Fade’, ‘35’, ‘45 min’, false],
+[‘Beard Trim’, ‘15’, ‘20 min’, false],
+[‘Shave (Straight Razor)’, ‘30’, ‘30 min’, false],
+[‘Kids Cut (Under 12)’, ‘20’, ‘25 min’, false],
+];
+
+let serviceCount = 0;
+
+function addService(name=’’, price=’’, duration=‘30 min’, deposit=false) {
+serviceCount++;
+const container = document.getElementById(‘services-container’);
+const row = document.createElement(‘div’);
+row.className = ‘service-row’;
+row.id = ‘svc-’ + serviceCount;
+row.innerHTML = `<input class="svc-input" type="text" placeholder="Service name" value="${name}"/> <input class="svc-input" type="text" placeholder="0.00" value="${price}" style="text-align:center"/> <select class="svc-input"> ${['15 min','20 min','25 min','30 min','45 min','60 min','75 min','90 min','Custom'].map(d =>`<option ${d===duration?‘selected’:’’}>${d}</option>`).join('')} </select> <select class="svc-input"> <option ${!deposit?'selected':''}>No</option> <option ${deposit?'selected':''}>Yes</option> </select> <button class="remove-service" onclick="document.getElementById('svc-${serviceCount}').remove()" title="Remove">×</button> `;
+container.appendChild(row);
+}
+
+defaultServices.forEach(s => addService(…s));
+
+// ── SHOP HOURS ────────────────────────────────────
+const fullDays = [‘Monday’,‘Tuesday’,‘Wednesday’,‘Thursday’,‘Friday’,‘Saturday’,‘Sunday’];
+const hoursGrid = document.getElementById(‘shop-hours-grid’);
+fullDays.forEach(day => {
+const div = document.createElement(‘div’);
+div.className = ‘avail-day’;
+const isWeekend = [‘Saturday’,‘Sunday’].includes(day);
+div.innerHTML = `<span>${day}</span> <input type="time" value="${isWeekend ? '' : '09:00'}"/> <span class="sep">–</span> <input type="time" value="${isWeekend ? '' : '18:00'}"/> <label><input type="checkbox" ${isWeekend ? 'checked' : ''}/> Closed</label>`;
+hoursGrid.appendChild(div);
+});
+
+// ── DEPOSIT TOGGLE ────────────────────────────────
+function toggleDeposit() {
+const fields = document.getElementById(‘deposit-fields’);
+fields.style.display = document.getElementById(‘deposit-toggle’).checked ? ‘block’ : ‘none’;
+}
+
+// ─────────────────────────────────────────────────────────────
+// FORM SUBMISSION ENDPOINT
+// Currently using Formspree — emails submissions to chefboyworldwide@gmail.com
+//
+// TO SWITCH TO GHL WEBHOOK (do this after first client):
+//   1. In GHL go to Settings → Integrations → Webhooks → Create Webhook
+//   2. Copy the webhook URL
+//   3. Replace the ENDPOINT below with your GHL webhook URL
+//   4. Done — submissions will create contacts in GHL automatically
+// ─────────────────────────────────────────────────────────────
+const ENDPOINT = ‘https://formspree.io/f/xnjobooo’; // Formspree → chefboyworldwide@gmail.com
+
+async function submitForm() {
+const btn = document.querySelector(’.submit-btn’);
+btn.textContent = ‘Sending…’;
+btn.disabled = true;
+
+const formData = new FormData();
+formData.append(’_subject’, ‘New Barbershop Booking Setup Form’);
+
+// Collect all labeled fields
+document.querySelectorAll(’.field’).forEach(field => {
+const label = field.querySelector(‘label’);
+const input = field.querySelector(‘input:not([type=file]):not([type=color]):not([type=radio]):not([type=checkbox]):not([type=time]), select, textarea’);
+if(label && input && input.value) {
+const key = label.textContent.replace(’*’,’’).trim();
+formData.append(key, input.value);
+}
+});
+
+// Collect barber names
+document.querySelectorAll(’.barber-card’).forEach((card, i) => {
+const nameInput = card.querySelector(‘input[placeholder*=“Marcus”], input[type=text]’);
+if(nameInput?.value) formData.append(’Barber ’ + (i+1), nameInput.value);
+});
+
+// Collect services
+const serviceRows = document.querySelectorAll(’.service-row’);
+const services = [];
+serviceRows.forEach(row => {
+const inputs = row.querySelectorAll(‘input, select’);
+if(inputs[0]?.value) {
+services.push(`${inputs[0].value} — $${inputs[1]?.value || '?'} — ${inputs[2]?.value || '?'}`);
+}
+});
+if(services.length) formData.append(‘Services’, services.join(’ | ’));
+
+// Toggles
+document.querySelectorAll(’.toggle-item’).forEach(item => {
+const label = item.querySelector(‘h4’);
+const toggle = item.querySelector(‘input[type=checkbox]’);
+if(label && toggle) formData.append(label.textContent, toggle.checked ? ‘Yes’ : ‘No’);
+});
+
+try {
+const res = await fetch(ENDPOINT, { method: ‘POST’, body: formData, headers: { ‘Accept’: ‘application/json’ } });
+if(res.ok) {
+document.querySelector(’.submit-section’).style.display = ‘none’;
+const msg = document.getElementById(‘success-msg’);
+msg.style.display = ‘block’;
+msg.scrollIntoView({behavior:‘smooth’});
+document.getElementById(‘progress’).style.width = ‘100%’;
+} else {
+btn.textContent = ‘Submit & Start My Build →’;
+btn.disabled = false;
+alert(‘Something went wrong. Please try again or contact us at (831) 566-4767.’);
+}
+} catch(err) {
+btn.textContent = ‘Submit & Start My Build →’;
+btn.disabled = false;
+alert(‘Connection error. Please check your internet and try again.’);
+}
+}
+</script>
+
+</body>
+</html>
